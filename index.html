@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UniPop Challenge — Gagne ton cours</title>
+  <style>
+    :root{
+      --bg1:#0a0836;
+      --bg2:#11195d;
+      --bg3:#0aa96f;
+      --panel:rgba(255,255,255,.10);
+      --panel-strong:rgba(255,255,255,.18);
+      --line:rgba(255,255,255,.12);
+      --text:#ffffff;
+      --muted:rgba(255,255,255,.78);
+      --accent:#ff496c;
+      --accent2:#28e49a;
+      --accent3:#7357ff;
+      --gold:#ffd54a;
+      --shadow:0 20px 60px rgba(0,0,0,.35);
+      --radius:28px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0b0b2e;color:var(--text)}
+    body{
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255,73,108,.26), transparent 22%),
+        radial-gradient(circle at 87% 16%, rgba(40,228,154,.24), transparent 20%),
+        radial-gradient(circle at 72% 76%, rgba(115,87,255,.22), transparent 22%),
+        linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 54%, #092348 72%, #0d624f 100%);
+    }
+
+    .shell{
+      width:100vw;height:100vh;padding:2.1vh 2vw;
+      display:grid;grid-template-rows:auto auto 1fr auto;gap:1.6vh;
+    }
+
+    .topbar{
+      display:grid;grid-template-columns:1.25fr 1fr;gap:1.2vw;align-items:center;
+    }
+
+    .brand, .clock-card, .kpi-row, .machine, .footer-bar, .modal-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.08));
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius:var(--radius);
+    }
+
+    .brand{
+      padding:1.5vh 1.4vw;
+      display:flex;align-items:center;gap:1.2vw;min-height:11.5vh;
+    }
+
+    .logo{
+      width:5.8vw;min-width:72px;aspect-ratio:1/1;border-radius:22px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg,#dffff3,#e8f6ff);
+      color:#12395b;font-size:3.2vw;font-weight:900;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 12px 32px rgba(0,0,0,.25);
+    }
+
+    .brand h1{margin:0;font-size:3vw;line-height:.95;letter-spacing:.02em}
+    .brand p{margin:.55vh 0 0;color:var(--muted);font-size:1.05vw}
+
+    .clock-card{padding:1.5vh 1.6vw;display:flex;justify-content:space-between;align-items:center;min-height:11.5vh}
+    .clock-left h2{margin:0;font-size:2.55vw;line-height:1;letter-spacing:.04em;text-transform:uppercase}
+    .clock-left p{margin:.75vh 0 0;font-size:1.12vw;color:var(--muted)}
+    .pill{display:inline-flex;align-items:center;gap:.45vw;padding:.48vh .9vw;border-radius:999px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.14);font-size:.95vw}
+    .clock-digits{font-size:4.35vw;font-weight:900;letter-spacing:.02em;line-height:1;text-align:right}
+    .seconds{font-size:1.9vw;color:#ff5169}
+
+    .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:26px;overflow:hidden}
+    .kpi{padding:1.55vh 1.2vw;display:flex;align-items:center;gap:1vw;min-height:10vh;border-right:1px solid var(--line)}
+    .kpi:last-child{border-right:none}
+    .kpi-icon{width:3.3vw;min-width:52px;aspect-ratio:1;border-radius:18px;display:grid;place-items:center;font-size:1.6vw;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+    .red{background:linear-gradient(135deg,#ff3865,#7f0034)}
+    .green{background:linear-gradient(135deg,#15dd86,#006b4e)}
+    .violet{background:linear-gradient(135deg,#7058ff,#1e1a9b)}
+    .blue{background:linear-gradient(135deg,#38b9ff,#0055af)}
+    .kpi strong{display:block;font-size:2.35vw;line-height:1;font-weight:900}
+    .kpi span{display:block;font-size:1.05vw;color:var(--muted);margin-top:.45vh}
+
+    .machine{
+      min-height:0;
+      display:grid;
+      grid-template-columns: 16.5vw 1fr;
+      gap:1vw;
+      padding:1.1vw;
+    }
+
+    .side-panel{display:grid;grid-template-rows:auto auto 1fr auto;gap:1vw;min-height:0}
+    .side-card{
+      background:rgba(6,10,50,.38);
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:1vw;
+    }
+    .side-card h3{margin:0 0 .6vh;font-size:1.15vw;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.88)}
+    .side-card p{margin:0;color:var(--muted);font-size:1vw;line-height:1.35}
+    .big-number{font-size:2.6vw;font-weight:900;line-height:1;margin-top:.4vh}
+    .legend{display:grid;gap:.6vh;margin-top:.7vh}
+    .legend div{display:flex;align-items:center;gap:.65vw;font-size:.96vw;color:var(--muted)}
+    .dot{width:.72vw;height:.72vw;border-radius:50%}
+
+    .reel-zone{display:grid;grid-template-rows:auto 1fr auto;gap:1vw;min-height:0}
+
+    .machine-top{
+      display:flex;justify-content:space-between;align-items:center;gap:1vw;
+      padding:1vw 1.2vw;background:rgba(6,10,50,.38);border:1px solid var(--line);border-radius:22px;
+    }
+    .machine-title{font-size:2.2vw;font-weight:900;line-height:1.05;margin:0}
+    .machine-sub{margin:.4vh 0 0;color:var(--muted);font-size:1vw}
+    .status-badge{padding:.75vh 1vw;border-radius:999px;font-size:1vw;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border:1px solid rgba(255,255,255,.15);background:linear-gradient(135deg,#13d981,#0d7b61);box-shadow:0 0 0 0 rgba(19,217,129,.5);animation:pulse 1.8s infinite}
+
+    @keyframes pulse{
+      0%{box-shadow:0 0 0 0 rgba(19,217,129,.45)}
+      70%{box-shadow:0 0 0 16px rgba(19,217,129,0)}
+      100%{box-shadow:0 0 0 0 rgba(19,217,129,0)}
+    }
+
+    .reels{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:.9vw;min-height:0;
+      background:linear-gradient(180deg, rgba(1,4,38,.88), rgba(9,14,62,.85));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:26px;
+      padding:1vw;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .reels:before, .reels:after{
+      content:"";position:absolute;left:0;right:0;height:14%;pointer-events:none;z-index:2;
+    }
+    .reels:before{top:0;background:linear-gradient(180deg, rgba(0,0,0,.48), rgba(0,0,0,0))}
+    .reels:after{bottom:0;background:linear-gradient(0deg, rgba(0,0,0,.48), rgba(0,0,0,0))}
+
+    .win-line{
+      position:absolute;left:1vw;right:1vw;top:50%;transform:translateY(-50%);
+      height:6px;border-radius:999px;background:linear-gradient(90deg, transparent, rgba(255,212,74,.95), transparent);
+      filter:drop-shadow(0 0 14px rgba(255,212,74,.8));opacity:.18;pointer-events:none;z-index:1;
+    }
+
+    .reel{
+      position:relative;overflow:hidden;border-radius:22px;border:1px solid rgba(255,255,255,.1);
+      background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+      min-height:0;
+    }
+
+    .reel-strip{position:absolute;left:0;right:0;top:0;transition:transform 2.4s cubic-bezier(.18,.88,.18,1)}
+
+    .symbol{
+      height:100%;
+      min-height:0;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:1.2vh;padding:1vh .6vw;text-align:center;
+      border-bottom:1px solid rgba(255,255,255,.07);
+    }
+
+    .symbol-emoji{font-size:3.4vw;line-height:1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.25))}
+    .symbol-name{font-size:1.02vw;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+    .symbol-cat{font-size:.92vw;color:var(--muted)}
+
+    .window-highlight{
+      position:absolute;left:.5vw;right:.5vw;top:50%;height:24%;transform:translateY(-50%);
+      border:2px solid rgba(255,255,255,.18);border-radius:18px;z-index:2;pointer-events:none;
+      box-shadow:0 0 0 9999px rgba(0,0,0,.04), inset 0 0 32px rgba(255,255,255,.04);
+    }
+
+    .controls{
+      display:grid;grid-template-columns:1fr 1fr 1.5fr auto;gap:1vw;
+      align-items:center;
+    }
+
+    .display{
+      background:rgba(6,10,50,.42);border:1px solid var(--line);border-radius:22px;padding:1vw 1.2vw;
+    }
+    .display label{display:block;color:var(--muted);font-size:.9vw;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3vh}
+    .display strong{display:block;font-size:2.15vw;line-height:1.05}
+
+    .btn{
+      border:none;border-radius:24px;padding:1.15vw 1.4vw;font-size:1.2vw;font-weight:900;cursor:pointer;
+      color:white;box-shadow:0 14px 32px rgba(0,0,0,.25);
+      transition:transform .12s ease, filter .12s ease, opacity .2s ease;
+      min-width:12vw;
+    }
+    .btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+    .btn:active{transform:translateY(1px)}
+    .btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+    .btn-spin{background:linear-gradient(135deg,#1be08d,#15915d);font-size:1.45vw;padding:1.3vw 2vw;min-width:17vw}
+    .btn-full{background:linear-gradient(135deg,#5e7bff,#2538b9)}
+    .btn-sound{background:linear-gradient(135deg,#ff4e70,#9c0f4a)}
+    .btn-info{background:linear-gradient(135deg,#ffb649,#c87200);min-width:auto}
+
+    .footer-bar{
+      display:grid;grid-template-columns:1fr auto 1fr;gap:1vw;align-items:center;
+      padding:1.15vh 1.4vw;
+    }
+    .footer-note{font-size:1vw;color:var(--muted)}
+    .ticker{font-size:1.1vw;font-weight:800;text-align:center;color:#fff}
+    .winner-mini{font-size:1vw;text-align:right;color:var(--muted)}
+
+    .modal{
+      position:fixed;inset:0;background:rgba(4,8,28,.62);display:none;align-items:center;justify-content:center;
+      padding:4vh 4vw;z-index:50;
+    }
+    .modal.show{display:flex}
+    .modal-card{
+      width:min(780px,92vw);padding:2vw;text-align:center;position:relative;
+      background:linear-gradient(160deg, rgba(17,25,93,.98), rgba(7,102,78,.92));
+    }
+    .modal-card h2{margin:0;font-size:3vw;line-height:1.05}
+    .modal-card p{margin:1vh 0 0;color:rgba(255,255,255,.88);font-size:1.15vw;line-height:1.45}
+    .prize-icon{font-size:5.5vw;line-height:1;margin:1vh 0 .3vh}
+    .prize-name{font-size:2vw;font-weight:900;margin-top:.7vh}
+    .small{font-size:.95vw;color:rgba(255,255,255,.7)}
+    .close-btn{margin-top:1.4vh}
+
+    .flash-win{animation:flashWin .8s ease 3}
+    @keyframes flashWin{
+      0%,100%{filter:none}
+      50%{filter:drop-shadow(0 0 18px rgba(255,212,74,.95)) brightness(1.16)}
+    }
+
+    .rotate-device{display:none}
+
+    @media (max-width: 1100px), (max-height: 760px){
+      .shell{padding:12px;gap:12px;overflow:auto;height:auto;min-height:100vh}
+      html,body{overflow:auto}
+      .topbar{grid-template-columns:1fr}
+      .kpi-row{grid-template-columns:repeat(2,1fr)}
+      .machine{grid-template-columns:1fr}
+      .controls{grid-template-columns:1fr 1fr}
+      .footer-bar{grid-template-columns:1fr}
+      .brand h1{font-size:34px}
+      .brand p,.clock-left p,.pill,.kpi span,.side-card p,.machine-sub,.symbol-name,.symbol-cat,.display label,.footer-note,.ticker,.winner-mini,.modal-card p{font-size:14px}
+      .clock-left h2{font-size:28px}
+      .clock-digits{font-size:52px}
+      .seconds{font-size:22px}
+      .kpi strong{font-size:34px}
+      .machine-title{font-size:34px}
+      .symbol-emoji{font-size:42px}
+      .display strong{font-size:34px}
+      .btn,.btn-spin{font-size:18px;min-width:0}
+      .modal-card h2{font-size:34px}
+      .prize-name{font-size:28px}
+      .prize-icon{font-size:68px}
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">U</div>
+        <div>
+          <h1>Formation<br>UniPop</h1>
+          <p>Challenge événementiel • 4 symboles identiques = un cours gagné</p>
+        </div>
+      </div>
+      <div class="clock-card">
+        <div class="clock-left">
+          <h2>Programme du jeu</h2>
+          <p><span id="dateText">Chargement…</span> • <span class="pill">Belval</span></p>
+        </div>
+        <div class="clock-digits"><span id="clockMain">--:--</span> <span class="seconds" id="clockSeconds">--</span></div>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-icon red">🎓</div>
+        <div><strong id="kpiCourses">0</strong><span>Cours disponibles</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon blue">👥</div>
+        <div><strong id="kpiParticipants">0</strong><span>Participants cumulés</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon green">🎁</div>
+        <div><strong id="kpiWins">0</strong><span>Cours gagnés aujourd’hui</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon violet">⏰</div>
+        <div><strong id="kpiNext">--:--</strong><span>Prochain démarrage</span></div>
+      </div>
+    </div>
+
+    <div class="machine">
+      <div class="side-panel">
+        <div class="side-card">
+          <h3>Données</h3>
+          <p>Source JSON</p>
+          <div class="big-number" id="dataState">LIVE</div>
+          <p id="dataUrlText" style="margin-top:.7vh;word-break:break-all">...</p>
+        </div>
+
+        <div class="side-card">
+          <h3>Règles</h3>
+          <div class="legend">
+            <div><span class="dot" style="background:#ffd54a"></span> 4 identiques = cours gagné</div>
+            <div><span class="dot" style="background:#ff7a93"></span> 3 identiques = presque</div>
+            <div><span class="dot" style="background:#28e49a"></span> 1 tirage = 1 résultat live</div>
+          </div>
+        </div>
+
+        <div class="side-card" style="min-height:0;overflow:auto">
+          <h3>Cours en jeu</h3>
+          <div id="courseList" class="legend"></div>
+        </div>
+
+        <div class="side-card">
+          <h3>Dernier gain</h3>
+          <p id="lastWinText">Aucun gain pour le moment.</p>
+        </div>
+      </div>
+
+      <div class="reel-zone">
+        <div class="machine-top">
+          <div>
+            <div class="machine-title">UniPop Challenge — Gagne ton cours</div>
+            <div class="machine-sub">Les rouleaux sont alimentés par tes cours depuis la source JSON.</div>
+          </div>
+          <div class="status-badge" id="statusBadge">En cours</div>
+        </div>
+
+        <div class="reels" id="reels">
+          <div class="win-line"></div>
+          <div class="reel"><div class="reel-strip" id="strip0"></div></div>
+          <div class="reel"><div class="reel-strip" id="strip1"></div></div>
+          <div class="reel"><div class="reel-strip" id="strip2"></div></div>
+          <div class="reel"><div class="reel-strip" id="strip3"></div></div>
+          <div class="window-highlight"></div>
+        </div>
+
+        <div class="controls">
+          <div class="display">
+            <label>Résultat</label>
+            <strong id="resultText">Prêt à jouer</strong>
+          </div>
+          <div class="display">
+            <label>Cours sélectionnable</label>
+            <strong id="poolText">0 symboles</strong>
+          </div>
+          <div style="display:flex;gap:1vw;flex-wrap:wrap;justify-content:flex-end">
+            <button class="btn btn-full" id="fullscreenBtn">Plein écran</button>
+            <button class="btn btn-sound" id="soundBtn">Son: ON</button>
+            <button class="btn btn-info" id="refreshBtn">Recharger JSON</button>
+          </div>
+          <button class="btn btn-spin" id="spinBtn">Lancer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <div class="footer-note">Astuce: adapte simplement l’URL JSON dans le code si ta source change.</div>
+      <div class="ticker" id="ticker">Chargement des cours UniPop…</div>
+      <div class="winner-mini" id="miniWinner">Bonne chance ✨</div>
+    </div>
+  </div>
+
+  <div class="modal" id="winModal">
+    <div class="modal-card">
+      <div class="prize-icon" id="modalIcon">🎉</div>
+      <h2 id="modalTitle">Cours gagné !</h2>
+      <div class="prize-name" id="modalPrize">—</div>
+      <p id="modalText">—</p>
+      <div class="small">Tu peux adapter ce popup pour afficher un QR code, un code promo ou une procédure d’inscription.</div>
+      <button class="btn btn-spin close-btn" id="closeModalBtn">Continuer</button>
+    </div>
+  </div>
+
+  <script>
+    // Remplace cette URL par ton URL JSON GitHub / GitHub Pages si besoin.
+    const DATA_URL = 'https://unipop.lu/private/trainings.json';
+    const DEFAULT_ICONS = ['✍️','📸','🧘','💻','🇩🇪','🎨','🪡','🧠','🎵','🧪','📱','🗣️','🌍','🪴','📝','🎬'];
+
+    const state = {
+      courses: [],
+      pool: [],
+      winsToday: 0,
+      spinning: false,
+      soundOn: true,
+      reelCount: 4,
+      visibleRows: 3,
+      rowHeight: 0,
+      stripCount: 16
+    };
+
+    const els = {
+      dateText: document.getElementById('dateText'),
+      clockMain: document.getElementById('clockMain'),
+      clockSeconds: document.getElementById('clockSeconds'),
+      kpiCourses: document.getElementById('kpiCourses'),
+      kpiParticipants: document.getElementById('kpiParticipants'),
+      kpiWins: document.getElementById('kpiWins'),
+      kpiNext: document.getElementById('kpiNext'),
+      dataState: document.getElementById('dataState'),
+      dataUrlText: document.getElementById('dataUrlText'),
+      courseList: document.getElementById('courseList'),
+      resultText: document.getElementById('resultText'),
+      poolText: document.getElementById('poolText'),
+      ticker: document.getElementById('ticker'),
+      miniWinner: document.getElementById('miniWinner'),
+      lastWinText: document.getElementById('lastWinText'),
+      statusBadge: document.getElementById('statusBadge'),
+      spinBtn: document.getElementById('spinBtn'),
+      fullscreenBtn: document.getElementById('fullscreenBtn'),
+      soundBtn: document.getElementById('soundBtn'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      winModal: document.getElementById('winModal'),
+      modalIcon: document.getElementById('modalIcon'),
+      modalTitle: document.getElementById('modalTitle'),
+      modalPrize: document.getElementById('modalPrize'),
+      modalText: document.getElementById('modalText'),
+      closeModalBtn: document.getElementById('closeModalBtn'),
+      reels: document.getElementById('reels'),
+      strips: [0,1,2,3].map(i => document.getElementById('strip'+i))
+    };
+
+    function formatDateFR(date){
+      return new Intl.DateTimeFormat('fr-FR',{weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(date);
+    }
+
+    function updateClock(){
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2,'0');
+      const mm = String(now.getMinutes()).padStart(2,'0');
+      const ss = String(now.getSeconds()).padStart(2,'0');
+      els.clockMain.textContent = `${hh}:${mm}`;
+      els.clockSeconds.textContent = ss;
+      els.dateText.textContent = formatDateFR(now).replace(/^./, c => c.toUpperCase());
+    }
+
+    function parseTime(str){
+      if(!str || typeof str !== 'string') return null;
+      const m = str.match(/(\d{1,2})[:h](\d{2})/i);
+      if(!m) return null;
+      return {h:Number(m[1]), m:Number(m[2])};
+    }
+
+    function nextStart(courses){
+      const now = new Date();
+      let best = null;
+      for(const c of courses){
+        const t = parseTime(c.startTimeRaw);
+        if(!t) continue;
+        const d = new Date();
+        d.setHours(t.h,t.m,0,0);
+        if(d >= now && (!best || d < best)) best = d;
+      }
+      if(!best) return '--:--';
+      return `${String(best.getHours()).padStart(2,'0')}:${String(best.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function getAny(obj, paths, fallback=''){
+      for(const path of paths){
+        let cur = obj;
+        let ok = true;
+        for(const p of path.split('.')){
+          if(cur && Object.prototype.hasOwnProperty.call(cur,p)) cur = cur[p]; else { ok = false; break; }
+        }
+        if(ok && cur !== undefined && cur !== null && cur !== '') return cur;
+      }
+      return fallback;
+    }
+
+    function categoryFromCourse(title, matiere, langue){
+      const s = `${title} ${matiere} ${langue}`.toLowerCase();
+      if(/callig|écriture|lettering/.test(s)) return {key:'calligraphie', icon:'✍️', label:'Calligraphie'};
+      if(/photo|portrait|camera|caméra/.test(s)) return {key:'photo', icon:'📸', label:'Photo'};
+      if(/yoga|bien[- ]?être|relax|stress|meditation|méditation/.test(s)) return {key:'yoga', icon:'🧘', label:'Bien-être'};
+      if(/informat|numérique|digital|code|programm|ia|intelligence artificielle|web|app/.test(s)) return {key:'informatique', icon:'💻', label:'Informatique'};
+      if(/allemand|deutsch/.test(s)) return {key:'allemand', icon:'🇩🇪', label:'Allemand'};
+      if(/anglais|english/.test(s)) return {key:'anglais', icon:'🇬🇧', label:'Anglais'};
+      if(/français|conversation fr|french/.test(s)) return {key:'francais', icon:'🇫🇷', label:'Français'};
+      if(/dessin|peinture|aquarelle|gravure|illustration|croquis/.test(s)) return {key:'dessin', icon:'🎨', label:'Dessin / Peinture'};
+      if(/broderie|couture|textile|perlage|bijou|joaillerie/.test(s)) return {key:'artisanat', icon:'🪡', label:'Artisanat'};
+      if(/musique|chant|guitare|piano/.test(s)) return {key:'musique', icon:'🎵', label:'Musique'};
+      if(/cuisine|pâtisserie|bake|boulangerie/.test(s)) return {key:'cuisine', icon:'🧁', label:'Cuisine'};
+      if(/science|anthropology|anthropologie|space|astronomie/.test(s)) return {key:'science', icon:'🧪', label:'Science'};
+      return {key:'general', icon:'🎓', label:matiere || 'UniPop'};
+    }
+
+    function normalizeCourse(item, idx){
+      const title = getAny(item, ['intitule', 'title', 'nomCours', 'name'], `Cours ${idx+1}`);
+      const matiere = getAny(item, ['matiereNom', 'matiere.nom', 'matiereCode', 'category', 'theme'], 'UniPop');
+      const langue = getAny(item, ['langueCoursNom', 'langueCoursCode', 'langue', 'language'], '');
+      const nbInscrits = Number(getAny(item, ['nbInscrits', 'participants', 'inscrits'], 0)) || 0;
+      const nbPlaces = Number(getAny(item, ['nbPlaces', 'places'], 0)) || 0;
+      const onlineRegistrationUrl = getAny(item, ['onlineRegistrationUrl', 'url', 'link'], '');
+      const startTimeRaw = getAny(item, ['heureDebut', 'time', 'startTime', 'horaire', 'plageHoraire'], '');
+      const cat = categoryFromCourse(title, matiere, langue);
+      return {
+        id: getAny(item, ['id', 'code'], `ID-${idx+1}`),
+        title,
+        matiere,
+        langue,
+        nbInscrits,
+        nbPlaces,
+        url: onlineRegistrationUrl,
+        startTimeRaw,
+        icon: cat.icon,
+        categoryKey: cat.key,
+        categoryLabel: cat.label
+      };
+    }
+
+    function pickRepresentativeCourses(courses, max=12){
+      const map = new Map();
+      for(const c of courses){
+        if(!map.has(c.categoryKey)) map.set(c.categoryKey, c);
+      }
+      const unique = [...map.values()];
+      unique.sort((a,b)=>(b.nbInscrits||0)-(a.nbInscrits||0));
+      return unique.slice(0,max);
+    }
+
+    function buildPool(courses){
+      const reps = pickRepresentativeCourses(courses, 12);
+      return reps.length ? reps : courses.slice(0, Math.min(12, courses.length));
+    }
+
+    function renderCourseList(pool){
+      els.courseList.innerHTML = '';
+      pool.forEach(c => {
+        const row = document.createElement('div');
+        row.innerHTML = `<span style="font-size:1.15em">${c.icon}</span> ${escapeHtml(c.title)}`;
+        els.courseList.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#039;');
+    }
+
+    function stripData(pool){
+      const repeats = state.stripCount;
+      const out = [];
+      for(let i=0;i<repeats;i++){
+        for(const c of pool) out.push(c);
+      }
+      return out;
+    }
+
+    function layoutReels(){
+      const reel = document.querySelector('.reel');
+      if(!reel) return;
+      const height = reel.clientHeight;
+      state.rowHeight = height / state.visibleRows;
+      const data = stripData(state.pool);
+      els.strips.forEach(strip => {
+        strip.innerHTML = '';
+        data.forEach(c => {
+          const div = document.createElement('div');
+          div.className = 'symbol';
+          div.style.height = `${state.rowHeight}px`;
+          div.innerHTML = `
+            <div class="symbol-emoji">${c.icon}</div>
+            <div class="symbol-name">${escapeHtml(c.categoryLabel || c.title)}</div>
+            <div class="symbol-cat">${escapeHtml(c.title)}</div>
+          `;
+          strip.appendChild(div);
+        });
+      });
+    }
+
+    async function loadCourses(){
+      els.dataState.textContent = 'LIVE';
+      els.dataUrlText.textContent = DATA_URL;
+      els.ticker.textContent = 'Chargement des cours UniPop…';
+      try{
+        const res = await fetch(DATA_URL + (DATA_URL.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache:'no-store'});
+        if(!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const raw = Array.isArray(json) ? json : (Array.isArray(json.items) ? json.items : (Array.isArray(json.data) ? json.data : []));
+        const courses = raw.map(normalizeCourse).filter(c => c.title);
+        state.courses = courses;
+        state.pool = buildPool(courses);
+        updateMeta();
+        renderCourseList(state.pool);
+        layoutReels();
+        placeInitialReels();
+        els.resultText.textContent = 'Prêt à jouer';
+        els.poolText.textContent = `${state.pool.length} symboles`;
+        els.ticker.textContent = state.pool.length ? 'JSON chargé avec succès — lance le bandit !' : 'Aucun cours trouvé dans la source JSON.';
+      }catch(err){
+        console.error(err);
+        els.dataState.textContent = 'ERREUR';
+        els.resultText.textContent = 'JSON indisponible';
+        els.ticker.textContent = 'Impossible de charger la source JSON. Vérifie l’URL.';
+        state.courses = fallbackCourses();
+        state.pool = buildPool(state.courses);
+        updateMeta();
+        renderCourseList(state.pool);
+        layoutReels();
+        placeInitialReels();
+      }
+    }
+
+    function fallbackCourses(){
+      return [
+        {title:'Calligraphie créative',categoryLabel:'Calligraphie',categoryKey:'calligraphie',icon:'✍️',nbInscrits:12,nbPlaces:16,startTimeRaw:'14:00',url:''},
+        {title:'Photo portrait',categoryLabel:'Photo',categoryKey:'photo',icon:'📸',nbInscrits:24,nbPlaces:24,startTimeRaw:'16:00',url:''},
+        {title:'Initiation Yoga',categoryLabel:'Bien-être',categoryKey:'yoga',icon:'🧘',nbInscrits:15,nbPlaces:20,startTimeRaw:'18:30',url:''},
+        {title:'Informatique débutant',categoryLabel:'Informatique',categoryKey:'informatique',icon:'💻',nbInscrits:8,nbPlaces:12,startTimeRaw:'20:00',url:''},
+        {title:'Allemand A2',categoryLabel:'Allemand',categoryKey:'allemand',icon:'🇩🇪',nbInscrits:12,nbPlaces:16,startTimeRaw:'13:30',url:''},
+        {title:'Dessin sans pression',categoryLabel:'Dessin / Peinture',categoryKey:'dessin',icon:'🎨',nbInscrits:9,nbPlaces:14,startTimeRaw:'19:00',url:''}
+      ];
+    }
+
+    function updateMeta(){
+      const participants = state.courses.reduce((sum,c)=>sum + (Number(c.nbInscrits)||0), 0);
+      els.kpiCourses.textContent = state.courses.length;
+      els.kpiParticipants.textContent = participants;
+      els.kpiWins.textContent = state.winsToday;
+      els.kpiNext.textContent = nextStart(state.courses);
+      els.poolText.textContent = `${state.pool.length} symboles`;
+      els.miniWinner.textContent = state.winsToday ? `${state.winsToday} gain(s) aujourd’hui` : 'Bonne chance ✨';
+    }
+
+    function placeInitialReels(){
+      const total = stripData(state.pool).length;
+      const centerBase = 1;
+      els.strips.forEach((strip, idx)=>{
+        const targetIndex = ((idx * 2) + centerBase) % total;
+        strip.style.transition = 'none';
+        strip.style.transform = `translateY(${-targetIndex * state.rowHeight}px)`;
+      });
+      requestAnimationFrame(()=>{
+        els.strips.forEach(strip => strip.style.transition = 'transform 2.4s cubic-bezier(.18,.88,.18,1)');
+      });
+    }
+
+    function randomItem(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+    function weightedOutcome(){
+      const roll = Math.random();
+      if(roll < 0.16 && state.pool.length){
+        const item = randomItem(state.pool);
+        return [item,item,item,item];
+      }
+      if(roll < 0.36 && state.pool.length > 1){
+        const item = randomItem(state.pool);
+        const other = randomItem(state.pool.filter(c => c !== item));
+        const arr = [item,item,item,other];
+        return shuffle(arr);
+      }
+      return Array.from({length:4}, ()=> randomItem(state.pool));
+    }
+
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    function beep(freq=660, duration=0.07, type='triangle', gain=0.03, delay=0){
+      if(!state.soundOn) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      if(!window.__audioCtx) window.__audioCtx = new Ctx();
+      const ctx = window.__audioCtx;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      g.gain.value = 0.0001;
+      osc.connect(g);
+      g.connect(ctx.destination);
+      const now = ctx.currentTime + delay;
+      g.gain.exponentialRampToValueAtTime(gain, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function celebrateWin(){
+      beep(523,0.10,'triangle',0.05,0.00);
+      beep(659,0.12,'triangle',0.05,0.10);
+      beep(784,0.14,'triangle',0.05,0.22);
+      beep(1047,0.18,'triangle',0.06,0.36);
+    }
+
+    function softLose(){
+      beep(240,0.08,'sine',0.02,0.0);
+      beep(190,0.10,'sine',0.02,0.09);
+    }
+
+    function spin(){
+      if(state.spinning || !state.pool.length) return;
+      state.spinning = true;
+      els.spinBtn.disabled = true;
+      els.statusBadge.textContent = 'Tirage…';
+      els.resultText.textContent = 'Les rouleaux tournent…';
+
+      const outcome = weightedOutcome();
+      const data = stripData(state.pool);
+      const total = data.length;
+
+      outcome.forEach((result, reelIndex) => {
+        const matchIndex = data.findIndex(c => c.title === result.title);
+        const loops = 2 + reelIndex;
+        const targetIndex = loops * state.pool.length + Math.max(0, matchIndex);
+        const y = -(targetIndex * state.rowHeight);
+        const strip = els.strips[reelIndex];
+        strip.style.transitionDuration = `${2.3 + reelIndex * 0.28}s`;
+        strip.style.transform = `translateY(${y}px)`;
+        beep(330 + reelIndex*90, 0.05, 'square', 0.016, reelIndex * 0.07);
+      });
+
+      const doneMs = 3600;
+      setTimeout(() => {
+        evaluateOutcome(outcome);
+        state.spinning = false;
+        els.spinBtn.disabled = false;
+      }, doneMs);
+    }
+
+    function evaluateOutcome(outcome){
+      const groups = outcome.reduce((m,c)=>{
+        m[c.title] = (m[c.title] || 0) + 1;
+        return m;
+      },{});
+      const bestTitle = Object.keys(groups).sort((a,b)=>groups[b]-groups[a])[0];
+      const bestCount = groups[bestTitle];
+      const course = outcome.find(c => c.title === bestTitle);
+
+      els.reels.classList.remove('flash-win');
+      void els.reels.offsetWidth;
+
+      if(bestCount >= 4){
+        state.winsToday += 1;
+        updateMeta();
+        els.statusBadge.textContent = 'Gagné';
+        els.resultText.textContent = 'Jackpot pédagogique !';
+        els.lastWinText.textContent = `${course.title} remporté avec 4 symboles identiques.`;
+        els.miniWinner.textContent = `Dernier gain: ${course.title}`;
+        els.reels.classList.add('flash-win');
+        celebrateWin();
+        showWinModal(course);
+      }else if(bestCount === 3){
+        els.statusBadge.textContent = 'Presque';
+        els.resultText.textContent = 'Presque… 3 symboles identiques';
+        els.lastWinText.textContent = `Presque gagné: ${course.title}.`;
+        softLose();
+      }else{
+        els.statusBadge.textContent = 'En cours';
+        els.resultText.textContent = 'Essaie encore';
+        els.lastWinText.textContent = 'Aucun gain sur ce tirage.';
+        softLose();
+      }
+    }
+
+    function showWinModal(course){
+      els.modalIcon.textContent = course.icon || '🎉';
+      els.modalTitle.textContent = 'Cours gagné !';
+      els.modalPrize.textContent = course.title;
+      const placesText = course.nbPlaces ? `${course.nbInscrits || 0}/${course.nbPlaces} inscrits` : 'Cours UniPop';
+      els.modalText.textContent = `${course.categoryLabel || 'UniPop'} • ${placesText}${course.url ? ' • lien disponible' : ''}`;
+      els.winModal.classList.add('show');
+    }
+
+    function closeModal(){
+      els.winModal.classList.remove('show');
+      els.statusBadge.textContent = 'En cours';
+    }
+
+    async function toggleFullscreen(){
+      if(!document.fullscreenElement){
+        await document.documentElement.requestFullscreen().catch(()=>{});
+      }else{
+        await document.exitFullscreen().catch(()=>{});
+      }
+    }
+
+    function updateSoundButton(){
+      els.soundBtn.textContent = `Son: ${state.soundOn ? 'ON' : 'OFF'}`;
+    }
+
+    els.spinBtn.addEventListener('click', spin);
+    els.fullscreenBtn.addEventListener('click', toggleFullscreen);
+    els.soundBtn.addEventListener('click', () => { state.soundOn = !state.soundOn; updateSoundButton(); });
+    els.refreshBtn.addEventListener('click', loadCourses);
+    els.closeModalBtn.addEventListener('click', closeModal);
+    els.winModal.addEventListener('click', (e)=>{ if(e.target === els.winModal) closeModal(); });
+    window.addEventListener('resize', ()=>{ layoutReels(); placeInitialReels(); });
+    document.addEventListener('keydown', (e)=>{
+      if(e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); spin(); }
+      if(e.key.toLowerCase() === 'f') toggleFullscreen();
+      if(e.key === 'Escape') closeModal();
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    updateSoundButton();
+    loadCourses();
+  </script>
+</body>
+</html>
